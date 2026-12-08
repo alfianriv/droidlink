@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag like v0.1.0 → builds DroidLink.app on macOS and publishes it to GitHub Releases.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15 # Apple Silicon runner, Xcode 16 / Swift 6 toolchain
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install scrcpy-server and adb (bundled into the app)
+        run: |
+          brew install scrcpy
+          brew install --cask android-platform-tools
+
+      - name: Build app + dmg
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: VERSION="${VERSION#v}" scripts/build-app.sh
+
+      - name: Zip the app
+        run: ditto -c -k --keepParent dist/DroidLink.app "dist/DroidLink-${GITHUB_REF_NAME#v}.zip"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.zip \
+            --title "DroidLink $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "Ad-hoc signed: first launch with right-click → Open (or run \`xattr -dr com.apple.quarantine /Applications/DroidLink.app\`). Requires macOS 14+ on Apple Silicon."

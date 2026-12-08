@@ -21,6 +21,11 @@ Native macOS app to mirror and control an Android phone — USB or Wi-Fi. Built 
 - macOS 14+, Apple Silicon
 - Android 11+ (audio, Wi-Fi pairing); USB debugging enabled
 
+## Install
+
+Download the `.dmg` from [Releases](https://github.com/alfianriv/droidlink/releases), drag DroidLink to
+Applications, then right-click → Open the first time (the build is ad-hoc signed).
+
 ## Run from source
 
 ```bash
@@ -41,6 +46,8 @@ Signed + notarized (Developer ID):
 xcrun notarytool store-credentials droidlink   # once
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=droidlink scripts/build-app.sh
 ```
+
+Pushing a `v*` tag builds and publishes a release via GitHub Actions (`.github/workflows/release.yml`).
 
 The app bundles `scrcpy-server` and `adb`. Set `BUNDLE_ADB=0` to use the system adb instead.
 An ad-hoc signed app downloaded from the internet must be opened once with right-click → Open.
